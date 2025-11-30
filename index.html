@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wave FX | Master the Markets</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0B0F19',
+                            card: '#151B2B',
+                            accent: '#3B82F6', // Blue
+                            profit: '#10B981', // Green
+                            bronze: '#CD7F32',
+                            silver: '#C0C0C0',
+                            gold: '#FFD700',
+                            platinum: '#E5E4E2'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'ticker': 'ticker 20s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        ticker: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B82F6;
+        }
+
+        .glass-nav {
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #3B82F6, #10B981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Chart Grid Background */
+        .chart-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-white font-sans overflow-x-hidden selection:bg-brand-accent selection:text-white">
+
+    <!-- Ticker Tape -->
+    <div class="bg-brand-card border-b border-white/5 overflow-hidden py-2 font-mono text-xs uppercase tracking-widest text-gray-400">
+        <div class="flex whitespace-nowrap animate-ticker" id="ticker-content">
+            <!-- JS will populate this -->
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-emerald-500 rounded-lg flex items-center justify-center transform rotate-3">
+                        <i class="fa-solid fa-chart-line text-white text-lg"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tighter">WAVE <span class="text-brand-accent">FX</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#about" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Why Wave FX</a>
+                    <a href="#packages" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Packages</a>
+                    <a href="#results" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Results</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">FAQ</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="hidden md:flex">
+                    <a href="#packages" class="bg-white text-brand-dark px-6 py-2.5 rounded-full font-bold text-sm hover:bg-brand-accent hover:text-white transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
+                        Start Trading
+                    </a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-white/5 absolute w-full">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-white/5">About</a>
+                <a href="#packages" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-white/5">Packages</a>
+                <a href="#results" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-white/5">Results</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-brand-accent font-bold">Join Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden chart-bg">
+        <!-- Glow Effects -->
+        <div class="absolute top-20 left-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-20 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px]"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 backdrop-blur-sm animate-fade-in-up">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <span class="text-sm font-mono text-gray-300">Live Mentorship Open</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-tight">
+                    Ride the <span class="gradient-text">Wave</span> to <br> Financial Freedom.
+                </h1>
+                
+                <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Stop gambling. Start trading. Join the elite Forex club that teaches you institutional strategies, risk management, and the psychology of winning.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="#packages" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl font-bold text-lg hover:shadow-[0_0_30px_rgba(59,130,246,0.4)] transition-all transform hover:-translate-y-1">
+                        View Packages
+                    </a>
+                    <a href="#about" class="w-full sm:w-auto px-8 py-4 bg-white/5 border border-white/10 rounded-xl font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-2 group">
+                        <i class="fa-regular fa-circle-play group-hover:text-brand-accent transition-colors"></i>
+                        How It Works
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-20 border-t border-white/10 pt-10">
+                    <div>
+                        <div class="text-3xl font-bold text-white mb-1">5,000+</div>
+                        <div class="text-sm text-gray-500">Students</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white mb-1">89%</div>
+                        <div class="text-sm text-gray-500">Win Rate</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white mb-1">24/7</div>
+                        <div class="text-sm text-gray-500">Support</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white mb-1">$10M+</div>
+                        <div class="text-sm text-gray-500">Funded</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="about" class="py-24 bg-brand-dark relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <div class="absolute -inset-4 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-2xl opacity-30 blur-lg"></div>
+                    <div class="relative bg-brand-card border border-white/10 rounded-2xl p-8 overflow-hidden">
+                         <!-- Decorative Chart Lines -->
+                         <svg class="w-full h-64 text-brand-accent" viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M0 150 C50 150 50 100 100 100 C150 100 150 180 200 180 C250 180 250 50 300 50 C350 50 350 100 400 80" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M0 150 L400 150 L400 200 L0 200 Z" fill="url(#paint0_linear)" opacity="0.2"/>
+                            <defs>
+                                <linearGradient id="paint0_linear" x1="200" y1="50" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#3B82F6"/>
+                                    <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        
+                        <div class="flex items-center gap-4 mt-6">
+                            <div class="bg-green-500/20 p-3 rounded-full">
+                                <i class="fa-solid fa-arrow-trend-up text-green-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Signal Accuracy</h4>
+                                <p class="text-gray-400 text-sm">Consistent growth through analysis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6">Not Just Signals. <br><span class="text-brand-accent">Complete Education.</span></h2>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        Most clubs just send you copy-paste trades. At Wave FX, we teach you how to fish. We break down the market structure, institutional liquidity, and price action so you can trade independently.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-white/5 rounded-lg flex items-center justify-center text-blue-400">
+                                <i class="fa-solid fa-graduation-cap text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">Live Classes</h3>
+                                <p class="text-sm text-gray-500">Interactive Zoom sessions covering market open and close.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-white/5 rounded-lg flex items-center justify-center text-emerald-400">
+                                <i class="fa-solid fa-robot text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">Smart Tools</h3>
+                                <p class="text-sm text-gray-500">Access to our proprietary indicators and position calculators.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-white/5 rounded-lg flex items-center justify-center text-purple-400">
+                                <i class="fa-solid fa-users text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">Community</h3>
+                                <p class="text-sm text-gray-500">24/7 Discord access to chat with mentors and other students.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Packages Section -->
+    <section id="packages" class="py-24 bg-brand-card relative">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(#3B82F6 1px, transparent 1px); background-size: 30px 30px;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">Choose Your <span class="text-brand-accent">Tier</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Invest in yourself. Select the package that fits your current trading journey.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Bronze Package -->
+                <div class="group relative bg-brand-dark border border-white/5 rounded-2xl p-6 hover:border-brand-bronze/50 transition-all duration-300 hover:-translate-y-2">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-100 transition-opacity">
+                        <i class="fa-solid fa-medal text-6xl text-brand-bronze"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-bronze mb-2">Bronze</h3>
+                    <div class="flex items-baseline mb-6">
+                        <span class="text-3xl font-bold">$49</span>
+                        <span class="text-gray-500 ml-1">/mo</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6 h-10">Perfect for beginners just starting to look at charts.</p>
+                    <ul class="space-y-4 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-bronze"></i> Introduction Course</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-bronze"></i> Basic PDF Guides</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-bronze"></i> Weekly Market Recap</li>
+                        <li class="flex items-center gap-3 opacity-50"><i class="fa-solid fa-xmark"></i> Daily Signals</li>
+                        <li class="flex items-center gap-3 opacity-50"><i class="fa-solid fa-xmark"></i> Live Trading</li>
+                    </ul>
+                    <button class="w-full py-3 rounded-lg border border-brand-bronze text-brand-bronze hover:bg-brand-bronze hover:text-white font-bold transition-all">Select Bronze</button>
+                </div>
+
+                <!-- Silver Package -->
+                <div class="group relative bg-brand-dark border border-white/5 rounded-2xl p-6 hover:border-brand-silver/50 transition-all duration-300 hover:-translate-y-2">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-100 transition-opacity">
+                        <i class="fa-solid fa-shield text-6xl text-brand-silver"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-silver mb-2">Silver</h3>
+                    <div class="flex items-baseline mb-6">
+                        <span class="text-3xl font-bold">$99</span>
+                        <span class="text-gray-500 ml-1">/mo</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6 h-10">For traders ready to take action.</p>
+                    <ul class="space-y-4 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-silver"></i> Everything in Bronze</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-silver"></i> Full Video Course</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-silver"></i> 3-5 Daily Signals</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-silver"></i> Community Chat Access</li>
+                        <li class="flex items-center gap-3 opacity-50"><i class="fa-solid fa-xmark"></i> 1-on-1 Mentorship</li>
+                    </ul>
+                    <button class="w-full py-3 rounded-lg border border-brand-silver text-brand-silver hover:bg-brand-silver hover:text-black font-bold transition-all">Select Silver</button>
+                </div>
+
+                <!-- Gold Package (Highlighted) -->
+                <div class="group relative bg-brand-dark border-2 border-brand-gold rounded-2xl p-6 transform scale-105 shadow-[0_0_30px_rgba(255,215,0,0.15)] z-10">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-brand-gold text-black px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                        Most Popular
+                    </div>
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-100 transition-opacity">
+                        <i class="fa-solid fa-crown text-6xl text-brand-gold"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-gold mb-2">Gold</h3>
+                    <div class="flex items-baseline mb-6">
+                        <span class="text-3xl font-bold">$199</span>
+                        <span class="text-gray-500 ml-1">/mo</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6 h-10">Serious commitment. Serious results.</p>
+                    <ul class="space-y-4 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-gold"></i> Everything in Silver</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-gold"></i> Live Trading Zoom Calls</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-gold"></i> Trade Breakdown Videos</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-gold"></i> Psychology Workshops</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-gold"></i> Risk Management Tools</li>
+                    </ul>
+                    <button class="w-full py-3 rounded-lg bg-brand-gold text-black hover:bg-yellow-400 font-bold transition-all shadow-lg">Get Gold Access</button>
+                </div>
+
+                <!-- Platinum Package -->
+                <div class="group relative bg-gradient-to-b from-slate-800 to-black border border-white/5 rounded-2xl p-6 hover:border-brand-platinum/50 transition-all duration-300 hover:-translate-y-2">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-100 transition-opacity">
+                        <i class="fa-solid fa-gem text-6xl text-brand-platinum"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-platinum mb-2">Platinum</h3>
+                    <div class="flex items-baseline mb-6">
+                        <span class="text-3xl font-bold">$997</span>
+                        <span class="text-gray-500 ml-1">/lifetime</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6 h-10">The ultimate path to professional trading.</p>
+                    <ul class="space-y-4 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-platinum"></i> Lifetime Access (All Tiers)</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-platinum"></i> 1-on-1 Mentorship Calls</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-platinum"></i> Private VIP WhatsApp</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-platinum"></i> In-Person Retreat Access</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand-platinum"></i> Funded Account Guidance</li>
+                    </ul>
+                    <button class="w-full py-3 rounded-lg border border-brand-platinum text-brand-platinum hover:bg-brand-platinum hover:text-black font-bold transition-all">Become Elite</button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials/Results -->
+    <section id="results" class="py-24 bg-brand-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-16">Trader <span class="text-brand-accent">Success Stories</span></h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="bg-brand-card p-6 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-2 text-brand-gold mb-4">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 italic mb-6">"I blew 3 accounts before joining Wave FX. The Gold package live sessions changed everything. I finally understand market structure."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://ui-avatars.com/api/?name=John+D&background=3B82F6&color=fff" alt="User" class="w-10 h-10 rounded-full">
+                        <div>
+                            <h5 class="font-bold text-sm">John D.</h5>
+                            <p class="text-xs text-gray-500">Gold Member</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-brand-card p-6 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-2 text-brand-gold mb-4">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 italic mb-6">"The Platinum lifetime access paid for itself in two months. The 1-on-1 mentorship corrected my risk management flaws instantly."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://ui-avatars.com/api/?name=Sarah+M&background=10B981&color=fff" alt="User" class="w-10 h-10 rounded-full">
+                        <div>
+                            <h5 class="font-bold text-sm">Sarah M.</h5>
+                            <p class="text-xs text-gray-500">Platinum Member</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-brand-card p-6 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-2 text-brand-gold mb-4">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 italic mb-6">"Great community. No BS, just pure chart analysis. The daily signals in Silver are very accurate, perfect for my busy schedule."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://ui-avatars.com/api/?name=Mike+R&background=FFD700&color=000" alt="User" class="w-10 h-10 rounded-full">
+                        <div>
+                            <h5 class="font-bold text-sm">Mike R.</h5>
+                            <p class="text-xs text-gray-500">Silver Member</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 bg-brand-card">
+        <div class="max-w-3xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+            <div class="space-y-4">
+                <details class="group bg-brand-dark p-4 rounded-lg cursor-pointer border border-white/5 open:border-brand-accent/50 transition-all">
+                    <summary class="flex justify-between items-center font-medium list-none">
+                        <span>Do I need prior experience?</span>
+                        <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down"></i></span>
+                    </summary>
+                    <div class="text-gray-400 mt-3 text-sm leading-relaxed">
+                        No! Our Bronze package is specifically designed for complete beginners. We take you from "What is a Pip?" to placing your first trade.
+                    </div>
+                </details>
+
+                <details class="group bg-brand-dark p-4 rounded-lg cursor-pointer border border-white/5 open:border-brand-accent/50 transition-all">
+                    <summary class="flex justify-between items-center font-medium list-none">
+                        <span>How much capital do I need to start?</span>
+                        <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down"></i></span>
+                    </summary>
+                    <div class="text-gray-400 mt-3 text-sm leading-relaxed">
+                        You can start practicing with a Demo account (fake money) for free. When you go live, we recommend starting with at least $200-$500, though some brokers allow less.
+                    </div>
+                </details>
+
+                <details class="group bg-brand-dark p-4 rounded-lg cursor-pointer border border-white/5 open:border-brand-accent/50 transition-all">
+                    <summary class="flex justify-between items-center font-medium list-none">
+                        <span>Can I upgrade my package later?</span>
+                        <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down"></i></span>
+                    </summary>
+                    <div class="text-gray-400 mt-3 text-sm leading-relaxed">
+                        Absolutely. You can upgrade from Silver to Gold or Platinum at any time by paying the difference.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-chart-line text-brand-accent text-xl"></i>
+                        <span class="font-bold text-2xl tracking-tighter">WAVE <span class="text-brand-accent">FX</span></span>
+                    </div>
+                    <p class="text-gray-500 text-sm max-w-sm">
+                        Educating the next generation of profitable traders. Join the wave and master the financial markets.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#" class="hover:text-brand-accent">Home</a></li>
+                        <li><a href="#packages" class="hover:text-brand-accent">Packages</a></li>
+                        <li><a href="#about" class="hover:text-brand-accent">About Us</a></li>
+                        <li><a href="#" class="hover:text-brand-accent">Login</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Connect</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-accent hover:text-white transition-colors">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-accent hover:text-white transition-colors">
+                            <i class="fa-brands fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-accent hover:text-white transition-colors">
+                            <i class="fa-brands fa-telegram"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 pt-8 text-xs text-gray-600 text-justify">
+                <p class="mb-4">
+                    <strong>Risk Disclaimer:</strong> Forex trading involves significant risk to your invested capital. The information provided by Wave FX is for educational purposes only and should not be considered financial advice. Past performance is not indicative of future results. Do not trade with money you cannot afford to lose.
+                </p>
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p>&copy; 2023 Wave FX. All rights reserved.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="hover:text-gray-400">Privacy Policy</a>
+                        <a href="#" class="hover:text-gray-400">Terms of Service</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+        });
+
+        // Live Ticker Logic
+        const pairs = [
+            { pair: 'EUR/USD', price: 1.0845, move: 'up' },
+            { pair: 'GBP/USD', price: 1.2630, move: 'up' },
+            { pair: 'USD/JPY', price: 149.20, move: 'down' },
+            { pair: 'XAU/USD', price: 1980.50, move: 'up' },
+            { pair: 'BTC/USD', price: 34500.00, move: 'up' },
+            { pair: 'ETH/USD', price: 1850.20, move: 'down' },
+            { pair: 'USD/CAD', price: 1.3650, move: 'down' },
+            { pair: 'AUD/USD', price: 0.6350, move: 'up' },
+        ];
+
+        const tickerContent = document.getElementById('ticker-content');
+        
+        // Generate ticker items twice for seamless loop
+        function generateTicker() {
+            let html = '';
+            // Duplicate array for infinite scroll illusion
+            const displayPairs = [...pairs, ...pairs, ...pairs];
+            
+            displayPairs.forEach(item => {
+                const color = item.move === 'up' ? 'text-green-500' : 'text-red-500';
+                const icon = item.move === 'up' ? 'fa-caret-up' : 'fa-caret-down';
+                
+                html += `
+                    <div class="flex items-center mx-6">
+                        <span class="font-bold text-gray-300 mr-2">${item.pair}</span>
+                        <span class="${color} flex items-center gap-1">
+                            ${item.price.toFixed(item.pair.includes('JPY') ? 2 : 4)}
+                            <i class="fa-solid ${icon}"></i>
+                        </span>
+                    </div>
+                `;
+            });
+            tickerContent.innerHTML = html;
+        }
+
+        generateTicker();
+
+        // Simulate price updates
+        setInterval(() => {
+            // Randomly update a price slightly to make it feel alive
+            const randomIdx = Math.floor(Math.random() * pairs.length);
+            const change = (Math.random() - 0.5) * 0.0050;
+            pairs[randomIdx].price += change;
+            pairs[randomIdx].move = change > 0 ? 'up' : 'down';
+            generateTicker();
+        }, 3000);
+    </script>
+</body>
+</html>
